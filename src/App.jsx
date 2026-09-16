@@ -6,14 +6,13 @@ import CircleObjects from './components/MusicStaff'
 import AnimatedMusicStaff from './components/AnimatedMusicStaff'
 import CameraOrbitController from './components/CameraController'
 import PoseMotionValueDetector from './components/PoseMotionValueDetector'
-import AppUI from './components/AppUI' // 🚨 NEW: Import the UI component
+import AppUI from './components/AppUI' 
 
 export default function App() {
   const bgMusic = useRef(null)
   const poseLandmarksRef = useRef(null)
   const explosionCountRef = useRef(0)
 
-  // 🚨 NEW: State to link the UI toggle button to the camera controller
   const [isAutoMode, setIsAutoMode] = useState(true)
 
   useEffect(() => {
@@ -39,7 +38,6 @@ export default function App() {
         debug={false} 
       />
 
-      {/* 🚨 NEW: Render the UI overlay over the Canvas */}
       <AppUI 
         isAutoMode={isAutoMode} 
         setIsAutoMode={setIsAutoMode}
@@ -47,10 +45,15 @@ export default function App() {
         isGameActive={true}
       />
 
-      <Canvas camera={{ position: [0, -0.03, 0.1] }}>
+      {/* 🚨 PERFORMANCE BOOST: dpr limits pixel density scaling, performance allows dynamic frame dropping if needed */}
+      <Canvas 
+        camera={{ position: [0, -0.03, 0.1] }}
+        dpr={[1, 2]} 
+        performance={{ min: 0.5 }}
+      >
         
         <CameraOrbitController 
-          isAutoMode={isAutoMode} // 🚨 Pass the dynamic state here
+          isAutoMode={isAutoMode} 
           poseLandmarksRef={poseLandmarksRef}
           explosionCountRef={explosionCountRef} 
           initialAngle={20 * (Math.PI / 180)}
