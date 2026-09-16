@@ -1,0 +1,141 @@
+import { useFrame, useThree } from '@react-three/fiber'
+import { useRef, useEffect } from 'react'
+import { OrbitControls } from '@react-three/drei'
+import * as THREE from 'three' 
+
+const AUTO_SPIN_SPEED = 0.005;
+const VERTICAL_SPEED = 0.01; 
+const MANUAL_SPIN_SPEED = 0.06; 
+const JUMP_SCALE = 0.2; 
+
+const COMBO_COUNT_THRESHOLD = 6; 
+const COMBO_WINDOW_SECONDS = 5.0; 
+const TOP_VIEW_DURATION = 3.0; 
+
+export default function CameraOrbitController({ 
+  initialAngle = 0.2 * Math.PI, 
+  isAutoMode = true,
+  poseLandmarksRef,
+  explosionCountRef 
+}) {
+  const { camera, gl } = useThree()
+  const controlsRef = useRef()
+  const keys = useRef({ ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false })
+
+  const prevNoseY = useRef(null)
+  const currentSpinSpeed = useRef(AUTO_SPIN_SPEED)
+  
+  // 🚨 NEW: Strictly track the current angle starting exactly at your initialAngle
+  const currentAngle = useRef(initialAngle)
+
+  const jumpTimestamps = useRef([])
+  const topViewExpirationTime = useRef(0)
+  const lastProcessedExplosionCount = useRef(0)
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (keys.current.hasOwnProperty(e.code)) keys.current[e.code] = true
+    }
+    const handleKeyUp = (e) => {
+      if (keys.current.hasOwnProperty(e.code)) keys.current[e.code] = false
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    window.addEventListener('keyup', handleKeyUp)
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      window.removeEventListener('keyup', handleKeyUp)
+    }
+  }, [])
+
+  useFrame((state, delta) => {
+    const controls = controlsRef.current
+    if (!controls) return
+
+    const currentTime = state.clock.elapsedTime
+
+    if (isAutoMode) {
+      let jumpBonus = 0;
+
+      if (poseLandmarksRef && poseLandmarksRef.current) {
+        const lm = poseLandmarksRef.current;
+        const nose = lm[0]; 
+
+        if (nose && nose.visibility > 0.5) {
+          if (prevNoseY.current !== null) {
+            const velocity = (prevNoseY.current - nose.y) / delta;
+            if (velocity > 0) {
+              jumpBonus = velocity * JUMP_SCALE;
+            }
+          }
+          prevNoseY.current = nose.y; 
+        } else {
+          prevNoseY.current = null; 
+        }
+      }
+
+      if (explosionCountRef && explosionCountRef.current !== lastProcessedExplosionCount.current) {
+        lastProcessedExplosionCount.current = explosionCountRef.current;
+        
+        jumpTimestamps.current.push(currentTime);
+        jumpTimestamps.current = jumpTimestamps.current.filter(t => currentTime - t <= COMBO_WINDOW_SECONDS);
+
+        if (jumpTimestamps.current.length >= COMBO_COUNT_THRESHOLD) {
+          topViewExpirationTime.current = currentTime + TOP_VIEW_DURATION;
+          jumpTimestamps.current = []; 
+          
+          const selectedHorn = Math.random() > 0.5 ? 'Horn.mp3' : 'Horn1.mp3';
+          const selectedCheer = Math.random() > 0.5 ? 'cheer.mp3' : 'cheer1.mp3';
+          
+          const soundsToPlay = [selectedHorn, selectedCheer];
+          
+          soundsToPlay.forEach(soundFile => {
+            const audio = new Audio(`${import.meta.env.BASE_URL}sound/${soundFile}`);
+            audio.volume = 0.5; 
+            audio.play().catch(e => console.warn(`Combo audio ${soundFile} blocked:`, e));
+          });
+        }
+      }
+
+      const isSkyView = currentTime < topViewExpirationTime.current;
+
+      const targetPolar = isSkyView ? 3.4 : 1.86; 
+
+      const newPolar = THREE.MathUtils.lerp(controls.getPolarAngle(), targetPolar, 0.03);
+      controls.minPolarAngle = newPolar;
+      controls.maxPolarAngle = newPolar;
+
+      // 🚨 FIX: Apply the speed directly to our tracked angle, forcing it to start exactly where you want
+      const targetSpeed = AUTO_SPIN_SPEED + jumpBonus;
+      currentSpinSpeed.current = THREE.MathUtils.lerp(currentSpinSpeed.current, targetSpeed, 0.1);
+      
+      currentAngle.current += currentSpinSpeed.current;
+      controls.setAzimuthalAngle(currentAngle.current);
+
+    } else {
+      if (keys.current.ArrowUp) controls.target.y += VERTICAL_SPEED
+      if (keys.current.ArrowDown) controls.target.y -= VERTICAL_SPEED
+      if (keys.current.ArrowLeft) {
+        currentAngle.current += MANUAL_SPIN_SPEED;
+        controls.setAzimuthalAngle(currentAngle.current);
+      }
+      if (keys.current.ArrowRight) {
+        currentAngle.current -= MANUAL_SPIN_SPEED;
+        controls.setAzimuthalAngle(currentAngle.current);
+      }
+    }
+
+    controls.update()
+  })
+
+  return (
+    <OrbitControls
+      ref={controlsRef}
+      args={[camera, gl.domElement]}
+      enableZoom={false} 
+      enablePan={false}
+      target={[0, 0, 0]}
+    />
+  )
+}
