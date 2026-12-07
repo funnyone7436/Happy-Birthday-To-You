@@ -104,3 +104,118 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+/* --- RESPONSIVE BIRTHDAY HUD --- */
+.bday-combo-btn {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 1000;
+  padding: 12px 20px;
+  cursor: pointer;
+  border-radius: 8px;
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+  font-family: sans-serif;
+  text-align: left;
+  transition: background 0.3s ease;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bday-combo-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 0.8;
+  margin-bottom: 0;
+}
+
+.bday-combo-value {
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.bday-title-card {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: rgba(0, 0, 0, 0.6);
+  padding: 12px 24px;
+  border-radius: 16px;
+  font-weight: bold;
+  z-index: 1000;
+  text-align: center;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+  user-select: none;
+  pointer-events: none;
+}
+
+.bday-title-text {
+  font-size: 24px;
+  letter-spacing: 1px;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+}
+
+.bday-source-card {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background-color: rgba(0, 0, 0, 0.6);
+  color: white;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  z-index: 1000;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 767px) {
+  .bday-combo-btn {
+    top: calc(12px + env(safe-area-inset-top));
+    bottom: auto;
+    left: 12px;
+    padding: 8px 12px;
+    min-height: 44px;
+    max-width: calc(52vw - 16px);
+    white-space: normal;
+  }
+
+  .bday-combo-label {
+    font-size: 9px;
+  }
+
+  .bday-combo-value {
+    font-size: 11px;
+    line-height: 1.25;
+  }
+
+  .bday-source-card {
+    top: calc(12px + env(safe-area-inset-top));
+    bottom: auto;
+    right: 12px;
+    padding: 6px 10px;
+    font-size: 12px;
+    line-height: 1.35;
+    max-width: calc(46vw - 16px);
+    text-align: right;
+  }
+
+  .bday-title-card {
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    padding: 10px 16px;
+    max-width: calc(100vw - 24px);
+    width: max-content;
+  }
+
+  .bday-title-text {
+    font-size: clamp(16px, 4.6vw, 22px);
+    letter-spacing: 0.5px;
+  }
+}

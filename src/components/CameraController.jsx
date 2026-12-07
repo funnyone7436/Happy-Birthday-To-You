@@ -1,6 +1,6 @@
 import { useFrame, useThree } from '@react-three/fiber'
-import { useRef, useEffect, useState } from 'react'
-import { OrbitControls, Html } from '@react-three/drei'
+import { useRef, useEffect } from 'react'
+import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three' 
 
 const AUTO_SPIN_SPEED = 0.005;
@@ -15,6 +15,7 @@ const TOP_VIEW_DURATION = 4.0;
 export default function CameraOrbitController({ 
   initialAngle = 0.2 * Math.PI, 
   isAutoMode = true,
+  comboMode = 'SKY_VIEW',
   poseLandmarksRef,
   explosionCountRef 
 }) {
@@ -29,8 +30,6 @@ export default function CameraOrbitController({
   const jumpTimestamps = useRef([])
   const topViewExpirationTime = useRef(0)
   const lastProcessedExplosionCount = useRef(0)
-
-  const [comboMode, setComboMode] = useState('SKY_VIEW') 
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -139,41 +138,12 @@ export default function CameraOrbitController({
   })
 
   return (
-    <>
-      <OrbitControls
-        ref={controlsRef}
-        args={[camera, gl.domElement]}
-        enableZoom={false} 
-        enablePan={false}
-        target={[0, 0, 0]}
-      />
-
-      {/* 🚨 UI UPDATE: Safe calc() math anchors the button strictly inside the viewport */}
-      <Html position={[0, 0, 0]} center style={{ position: 'absolute', bottom: 'calc(-50vh - 5px)', left: 'calc(-50vw + 110px)', zIndex: 9999 }}>
-        <button 
-          onClick={() => setComboMode(prev => prev === 'SKY_VIEW' ? 'DIORAMA_VIEW' : 'SKY_VIEW')}
-          style={{
-            padding: '12px 20px',
-            cursor: 'pointer',
-            borderRadius: '8px',
-            background: comboMode === 'SKY_VIEW' ? 'rgba(255, 10, 84, 0.9)' : 'rgba(17, 138, 178, 0.9)',
-            color: '#fff',
-            border: '2px solid rgba(255,255,255,0.5)',
-            boxShadow: '0 8px 16px rgba(0,0,0,0.3)',
-            fontFamily: 'sans-serif',
-            textAlign: 'left',
-            transition: 'background 0.3s ease',
-            whiteSpace: 'nowrap'
-          }}
-        >
-          <div style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '1px', opacity: 0.8, marginBottom: '0px' }}>
-            Combo Camera Mode
-          </div>
-          <div style={{ fontSize: '12px', fontWeight: 'bold' }}>
-            {comboMode === 'SKY_VIEW' ? '🌌 Sky View (Look Up)' : '🌍 Diorama (Zoom Out)'}
-          </div>
-        </button>
-      </Html>
-    </>
+    <OrbitControls
+      ref={controlsRef}
+      args={[camera, gl.domElement]}
+      enableZoom={false} 
+      enablePan={false}
+      target={[0, 0, 0]}
+    />
   )
 }

@@ -14,6 +14,7 @@ export default function App() {
   const explosionCountRef = useRef(0)
 
   const [isAutoMode, setIsAutoMode] = useState(true)
+  const [comboMode, setComboMode] = useState('SKY_VIEW')
 
   useEffect(() => {
     bgMusic.current = new Audio(`${import.meta.env.BASE_URL}sound/HappyBirthday.mp3`)
@@ -29,7 +30,7 @@ export default function App() {
   }, [])
 
   return (
-    <div style={{ width: '100vw', height: '100vh', position: 'relative' }}>
+    <div style={{ width: '100vw', height: '100dvh', minHeight: '100%', position: 'relative', touchAction: 'none' }}>
       
       <PoseMotionValueDetector 
         onPoseUpdate={(pose) => { 
@@ -41,6 +42,8 @@ export default function App() {
       <AppUI 
         isAutoMode={isAutoMode} 
         setIsAutoMode={setIsAutoMode}
+        comboMode={comboMode}
+        setComboMode={setComboMode}
         motionValue={0}
         isGameActive={true}
       />
@@ -54,6 +57,7 @@ export default function App() {
         
         <CameraOrbitController 
           isAutoMode={isAutoMode} 
+          comboMode={comboMode}
           poseLandmarksRef={poseLandmarksRef}
           explosionCountRef={explosionCountRef} 
           initialAngle={20 * (Math.PI / 180)}

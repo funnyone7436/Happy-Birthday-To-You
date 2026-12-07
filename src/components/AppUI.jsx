@@ -1,6 +1,13 @@
 import React, { useEffect, useRef } from 'react'
 
-export default function AppUI({ motionValue, isGameActive, isAutoMode, setIsAutoMode }) {
+export default function AppUI({
+  motionValue,
+  isGameActive,
+  isAutoMode,
+  setIsAutoMode,
+  comboMode = 'SKY_VIEW',
+  setComboMode,
+}) {
   const motionValRef = useRef(0) 
 
   useEffect(() => {
@@ -14,22 +21,26 @@ export default function AppUI({ motionValue, isGameActive, isAutoMode, setIsAuto
 
   return (
     <>
-      {/* Bottom Center: Happy Birthday Title */}
-      <div style={{
-        position: 'absolute',
-        bottom: 20,
-        left: '50%',
-        transform: 'translateX(-50%)',
-        backgroundColor: 'rgba(0,0,0,0.6)',
-        padding: '12px 24px',
-        borderRadius: '16px',
-        fontWeight: 'bold',
-        zIndex: 1000,
-        textAlign: 'center',
-        border: '2px solid rgba(255, 255, 255, 0.2)',
-        boxShadow: '0 8px 16px rgba(0,0,0,0.4)'
-      }}>
-        <div style={{ fontSize: '24px', letterSpacing: '1px', textShadow: '2px 2px 4px rgba(0,0,0,0.8)' }}>
+      {/* Combo Camera Mode Toggle */}
+      <button
+        type="button"
+        className="bday-combo-btn"
+        onClick={() => setComboMode?.(prev => prev === 'SKY_VIEW' ? 'DIORAMA_VIEW' : 'SKY_VIEW')}
+        style={{
+          background: comboMode === 'SKY_VIEW' ? 'rgba(255, 10, 84, 0.9)' : 'rgba(17, 138, 178, 0.9)',
+        }}
+      >
+        <div className="bday-combo-label">
+          Combo Camera Mode
+        </div>
+        <div className="bday-combo-value">
+          {comboMode === 'SKY_VIEW' ? '🌌 Sky View (Look Up)' : '🌍 Diorama (Zoom Out)'}
+        </div>
+      </button>
+
+      {/* Happy Birthday Title */}
+      <div className="bday-title-card">
+        <div className="bday-title-text">
           {birthdayText.split('').map((char, index) => (
             <span 
               key={index} 
@@ -43,18 +54,8 @@ export default function AppUI({ motionValue, isGameActive, isAutoMode, setIsAuto
         </div>
       </div>
 
-      {/* Bottom Right: Source Link */}
-      <div style={{
-        position: 'absolute',
-        bottom: 20,
-        right: 20,
-        backgroundColor: 'rgba(0,0,0,0.6)',
-        color: 'white',
-        padding: '6px 10px',
-        borderRadius: '8px',
-        fontSize: '14px',
-        zIndex: 1000
-      }}>
+      {/* Source Link */}
+      <div className="bday-source-card">
         <div>🔐 No worries, just fun!</div>
         <a href="https://github.com/funnyone7436/Happy-Birthday-To-You" target="_blank" rel="noreferrer" style={{ color: '#61dafb' }}>
           🔍 View full source
